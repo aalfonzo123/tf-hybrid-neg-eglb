@@ -1,0 +1,24 @@
+resource "google_compute_network" "vpc-1" {
+  name                    = "vpc-1"
+  auto_create_subnetworks = false
+}
+
+resource "google_compute_subnetwork" "vpc-1-us-west4" {
+  name          = "vpc-1-us-west4"
+  ip_cidr_range = var.vpc-1-cidr
+  region        = "us-west4"
+  network       = google_compute_network.vpc-1.id
+}
+
+resource "google_compute_firewall" "vpc-1-allow-iap" {
+  name    = "vpc-1-allow-iap"
+  network = google_compute_network.vpc-1.name
+
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
+  }
+
+  source_ranges = ["35.235.240.0/20"]
+}
+

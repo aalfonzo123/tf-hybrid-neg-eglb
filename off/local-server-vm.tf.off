@@ -1,0 +1,43 @@
+resource "google_service_account" "local-sa" {
+  account_id   = "local-sa"
+  display_name = "Service Account for local server VMs"
+}
+
+resource "google_compute_instance" "local-server-vm" {
+  name                      = "local-server-vm"
+  machine_type              = "e2-medium"
+  zone                      = "us-west4-a"
+  allow_stopping_for_update = true
+
+  metadata = {
+    enable-oslogin = "TRUE"
+  }
+
+  boot_disk {
+    initialize_params {
+      image = "debian-cloud/debian-12"
+    }
+  }
+
+  shielded_instance_config {
+    enable_secure_boot = true
+  }
+
+  network_interface {
+    subnetwork = google_compute_subnetwork.vpc-1-us-west4.id
+  }
+
+  scheduling {
+    provisioning_model = "SPOT"
+    # provisioning_model = "STANDARD"
+    preemptible                 = true
+    automatic_restart           = false
+    instance_termination_action = "STOP"
+  }
+
+  service_account {
+    email  = google_service_account.local-sa.email
+    scopes = ["cloud-platform"]
+  }
+}
+
